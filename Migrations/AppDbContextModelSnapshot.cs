@@ -179,7 +179,7 @@ namespace ProjectBrain.Api.Migrations
 
                     b.ToTable("Projects", "dbo", t =>
                         {
-                            t.HasCheckConstraint("CK_Projects_Category", "Category IN ('Web App', 'Mobile App', 'AI / Chatbot', 'API / Backend', 'Learning', 'Other')");
+                            t.HasCheckConstraint("CK_Projects_Category", "[Category] IN ('Web App', 'Mobile App', 'AI / Chatbot', 'API / Backend', 'Learning', 'Other')");
                         });
                 });
 
@@ -218,6 +218,60 @@ namespace ProjectBrain.Api.Migrations
                         .HasDatabaseName("UX_Users_Email");
 
                     b.ToTable("Users", "dbo");
+                });
+
+            modelBuilder.Entity("ProjectBrain.Api.ReadModels.ProjectSummary", b =>
+                {
+                    b.Property<int>("BacklogCount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CapturedCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CompletedCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("InProgressCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPinned")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Progress")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TotalItems")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalNotes")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_ProjectSummary", "dbo");
                 });
 
             modelBuilder.Entity("ProjectBrain.Api.Entities.Item", b =>

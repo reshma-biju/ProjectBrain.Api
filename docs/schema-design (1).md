@@ -39,6 +39,7 @@ The database stores four things: users, their projects, the items inside each pr
 |Times|`DATETIME2(3)`, stored in UTC|Millisecond precision keeps ordering stable. UTC avoids time zone and daylight saving problems.|
 |Import of old localStorage data|Out of scope. The API always generates ids.|Not needed for the first version.|
 |Refresh tokens|Not needed now.|The API uses a JWT, and a token table can be added later.|
+|Progress|Done items ÷ total items, calculated in the SQL View `vw_ProjectSummary`.|The counts are needed on three screens, and the View keeps one definition. Captured items count in the total.|
 
 \---
 
@@ -86,7 +87,7 @@ The database stores four things: users, their projects, the items inside each pr
 
 ### Business rules the database must support
 
-* **Progress** = done items divided by committed items (backlog, in progress, and done), rounded to a whole number. Captured items are not counted. Zero committed items means 0%.
+* **Progress** = done items divided by total items, as a percentage with two decimals. Captured, backlog and in-progress items all count in the total. Zero items means 0%. Calculated in the SQL View `vw_ProjectSummary`.
 * **Last updated.** Any change to an item or a note also updates the project's `UpdatedAt`. Pinning or unpinning does **not**. This matches the React app. Item and note changes are two statements, so they run in **one transaction**.
 * **Ownership.** Items and notes have no `UserId`. Ownership is checked through the project (`Projects.UserId = @userId`) **inside the same statement** as the read or write. If the data is not the user's, the API returns 404 so it does not reveal that the id exists.
 * **Emails** are stored in lowercase and trimmed.
@@ -104,11 +105,11 @@ The database stores four things: users, their projects, the items inside each pr
 |R1|Login|User by email|`Email = @email`|none|Id, Name, Email, PasswordHash|none (before login)|
 |R2|Sign up|Does this email exist?|`Email = @email`|none|yes or no|none (before login)|
 |R3|Dashboard, Settings|Current user|`Id = @userId`|none|Id, Name, Email|`Id = @userId`|
-|R4|Dashboard|Focus projects, top 3|`UserId = @userId`|`IsPinned DESC`, `UpdatedAt DESC`|project columns, item count, committed count, done count|`UserId = @userId`|
+|R4|Dashboard|Focus projects, top 3|`UserId = @userId`|`IsPinned DESC`, `UpdatedAt DESC`|project columns, total items, count per status, progress (from `vw_ProjectSummary`)|`UserId = @userId`|
 |R5|Dashboard|Continue working, top 5|user's items, `Status = 'in-progress'`|`UpdatedAt DESC`|item columns, project Id and Name|join Projects, `UserId = @userId`|
 |R6|Dashboard|Recent captures, top 5|user's items|`CreatedAt DESC`|item columns, project Id and Name|join Projects, `UserId = @userId`|
 |R7|Dashboard|Stats|user's projects and items|none|project count, item count per status|`UserId = @userId`|
-|R8|Projects|All projects with progress and item count|`UserId = @userId`, optional name search, optional category|to decide (see open items)|project columns, item count, committed count, done count|`UserId = @userId`|
+|R8|Projects|All projects with progress and item count|`UserId = @userId`, optional name search, optional category|to decide (see open items)|project columns, total items, count per status, progress (from `vw_ProjectSummary`)|`UserId = @userId`|
 |R9|Detail|One project with status counts|`Id = @projectId`, `UserId = @userId`|none|project columns, count per status|`UserId = @userId`|
 |R10|Detail|A project's items|`ProjectId = @projectId`, optional search on title or details, optional status, optional type|`CreatedAt DESC`|item columns|join Projects, `UserId = @userId`|
 |R11|Detail|A project's notes|`ProjectId = @projectId`, optional search on title or body|`UpdatedAt DESC`|note columns|join Projects, `UserId = @userId`|
@@ -149,19 +150,17 @@ FROM dbo.Users
 WHERE Email = @email;
 ```
 
-**R4: focus projects with progress inputs**
+**R4: focus projects with progress**
+
+R4 reads from the SQL View `vw_ProjectSummary`, which already holds the total items, the count per status and the progress for each project. Only the ordering and the limit are applied in the query.
 
 ```sql
 SELECT TOP (3)
-    p.Id, p.Name, p.Description, p.Category, p.IsPinned, p.UpdatedAt,
-    COUNT(i.Id) AS ItemCount,
-    SUM(CASE WHEN i.Status <> 'captured' THEN 1 ELSE 0 END) AS CommittedCount,
-    SUM(CASE WHEN i.Status = 'done' THEN 1 ELSE 0 END) AS DoneCount
-FROM dbo.Projects p
-LEFT JOIN dbo.Items i ON i.ProjectId = p.Id
-WHERE p.UserId = @userId
-GROUP BY p.Id, p.Name, p.Description, p.Category, p.IsPinned, p.UpdatedAt
-ORDER BY p.IsPinned DESC, p.UpdatedAt DESC;
+    ProjectId, Name, Description, Category, IsPinned, UpdatedAt,
+    TotalItems, Progress
+FROM dbo.vw_ProjectSummary
+WHERE UserId = @userId
+ORDER BY IsPinned DESC, UpdatedAt DESC;
 ```
 
 **R5: continue working**
@@ -651,7 +650,7 @@ After Task 4, the migrations are the source of truth for the schema. This docume
 ## Open items
 
 1. **Projects list sort order (R8).** The React app shows creation order. Decide whether the API sorts pinned first, by last update, or by creation.(decided and added the index based on creation date) .
-2. **Progress calculation.** Decide whether progress is calculated in SQL (as in R4) or in the API from the counts.(decided in the API)
+2. **Progress calculation.** Decided in Task 5: done items divided by total items, calculated in the SQL View `vw_ProjectSummary`.
 3. **Collation.** Check that Docker and the hosted database use the same collation.
 4. **React form limits.** Add `maxLength` to the item details field and the note fields, to match Step 3.
 5. **Run the checks** in Step 10 on a fresh local database, and mark them off.
@@ -662,4 +661,3 @@ After Task 4, the migrations are the source of truth for the schema. This docume
 ## Next
 
 Task 3: the project skeleton (the API project's folders, Swagger, a health endpoint, and the connection string in user secrets), including a `/health/db` endpoint that runs `SELECT 1` against the hosted database.
-
