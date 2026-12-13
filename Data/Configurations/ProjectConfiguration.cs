@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProjectBrain.Api.Entities;
+using ProjectBrain.Api.Constants;
 
 namespace ProjectBrain.Api.Data.Configurations;
 
@@ -8,12 +9,17 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
 {
     public void Configure(EntityTypeBuilder<Project> builder)
     {
-        // Table name
+        // Table name and category check constraint
+        var allowedCategories = string.Join(
+            ", ",
+            ProjectCategory.All.Select(category => $"'{category.Replace("'", "''")}'")
+        );
+
         builder.ToTable("Projects", "dbo", table =>
         {
             table.HasCheckConstraint(
                 "CK_Projects_Category",
-                "Category IN ('Web App', 'Mobile App', 'AI / Chatbot', 'API / Backend', 'Learning', 'Other')"
+                $"[Category] IN ({allowedCategories})"
             );
         });
 
