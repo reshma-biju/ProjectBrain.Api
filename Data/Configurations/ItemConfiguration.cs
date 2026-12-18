@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ProjectBrain.Api.Constants;
 using ProjectBrain.Api.Entities;
 
 namespace ProjectBrain.Api.Data.Configurations;
@@ -9,18 +10,29 @@ public class ItemConfiguration : IEntityTypeConfiguration<Item>
     public void Configure(EntityTypeBuilder<Item> builder)
     {
         // Table name and check constraints
+        var allowedTypes = string.Join(
+            ", ",
+            ItemType.All.Select(type => $"'{type.Replace("'", "''")}'")
+        );
+
+        var allowedStatuses = string.Join(
+            ", ",
+            ItemStatus.All.Select(status => $"'{status.Replace("'", "''")}'")
+        );
+
         builder.ToTable("Items", "dbo", table =>
         {
             table.HasCheckConstraint(
                 "CK_Items_Type",
-                "Type IN ('idea', 'bug', 'research', 'refactor', 'feature')"
+                $"[Type] IN ({allowedTypes})"
             );
 
             table.HasCheckConstraint(
                 "CK_Items_Status",
-                "Status IN ('captured', 'backlog', 'in-progress', 'done')"
+                $"[Status] IN ({allowedStatuses})"
             );
         });
+
 
         // Primary key
         builder.HasKey(i => i.Id)
@@ -34,13 +46,14 @@ public class ItemConfiguration : IEntityTypeConfiguration<Item>
         // Type
         builder.Property(i => i.Type)
             .HasMaxLength(20)
-            .IsRequired();
+            .IsRequired()
+            .HasDefaultValue(ItemType.Idea);
 
         // Status
         builder.Property(i => i.Status)
             .HasMaxLength(20)
             .IsRequired()
-            .HasDefaultValue("captured");
+            .HasDefaultValue(ItemStatus.Captured);
 
         // Details
         builder.Property(i => i.Details)

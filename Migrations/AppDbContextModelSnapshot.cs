@@ -58,8 +58,10 @@ namespace ProjectBrain.Api.Migrations
 
                     b.Property<string>("Type")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("idea");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
@@ -75,9 +77,9 @@ namespace ProjectBrain.Api.Migrations
 
                     b.ToTable("Items", "dbo", t =>
                         {
-                            t.HasCheckConstraint("CK_Items_Status", "Status IN ('captured', 'backlog', 'in-progress', 'done')");
+                            t.HasCheckConstraint("CK_Items_Status", "[Status] IN ('captured', 'backlog', 'in-progress', 'done')");
 
-                            t.HasCheckConstraint("CK_Items_Type", "Type IN ('idea', 'bug', 'research', 'refactor', 'feature')");
+                            t.HasCheckConstraint("CK_Items_Type", "[Type] IN ('idea', 'bug', 'research', 'refactor', 'feature')");
                         });
                 });
 
@@ -131,8 +133,10 @@ namespace ProjectBrain.Api.Migrations
 
                     b.Property<string>("Category")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("Other");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -239,6 +243,7 @@ namespace ProjectBrain.Api.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("InProgressCount")
@@ -252,7 +257,8 @@ namespace ProjectBrain.Api.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Progress")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.Property<Guid>("ProjectId")
                         .HasColumnType("uniqueidentifier");

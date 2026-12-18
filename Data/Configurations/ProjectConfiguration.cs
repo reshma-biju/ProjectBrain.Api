@@ -41,7 +41,8 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
         // Category
         builder.Property(p => p.Category)
             .HasMaxLength(30)
-            .IsRequired();
+            .IsRequired()
+            .HasDefaultValue(ProjectCategory.Other);
 
         // IsPinned
         builder.Property(p => p.IsPinned)
