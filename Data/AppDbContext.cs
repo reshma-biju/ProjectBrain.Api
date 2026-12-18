@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 using ProjectBrain.Api.Entities;
 using ProjectBrain.Api.ReadModels;
@@ -66,6 +67,23 @@ public class AppDbContext : DbContext
             entity.Property(p => p.Progress)
        .HasPrecision(5, 2);
         });
+
+        // Apply UTC DateTime conversion to all DateTime properties.
+        var utcConverter = new ValueConverter<DateTime, DateTime>(
+            value => value,
+            value => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        );
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            foreach (var property in entityType.GetProperties())
+            {
+                if (property.ClrType == typeof(DateTime))
+                {
+                    property.SetValueConverter(utcConverter);
+                }
+            }
+        }
 
 
     }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ProjectBrain.Api.Services;
 using ProjectBrain.Api.DTOs.Projects;
+using ProjectBrain.Api.Validation;
 
 namespace ProjectBrain.Api.Controllers;
 
@@ -22,7 +23,7 @@ public class ProjectsController : ControllerBase
     [ProducesResponseType(typeof(List<ProjectListItemResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<List<ProjectListItemResponse>>> GetAll(
         [FromQuery] string? search,
-        [FromQuery] string? category,
+        [FromQuery, AllowedProjectCategory(AllowEmpty = true)] string? category,
         CancellationToken cancellationToken)
     {
         var projects = await _projectService.GetAllAsync(

@@ -7,7 +7,7 @@ namespace ProjectBrain.Api.DTOs.Projects
     {
         [Required]
         [StringLength(60)]
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
         [StringLength(200)]
         public string? Description { get; set; }
@@ -15,6 +15,6 @@ namespace ProjectBrain.Api.DTOs.Projects
         [Required]
         [StringLength(30)]
         [AllowedProjectCategory]
-        public string Category { get; set; }
+        public string Category { get; set; } = string.Empty;
     }
 }

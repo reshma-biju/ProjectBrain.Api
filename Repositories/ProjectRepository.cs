@@ -36,7 +36,7 @@ public class ProjectRepository : IProjectRepository
         {
             query = query.Where(p =>
                 p.Name.Contains(search) ||
-                (p.Description != null && p.Description.Contains(search)));
+                p.Description.Contains(search));
         }
 
         // Apply category filter when a category is selected.
