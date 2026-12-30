@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProjectBrain.Api.DTOs.Items;
 using ProjectBrain.Api.Services;
 using ProjectBrain.Api.Validation;
@@ -7,6 +8,7 @@ namespace ProjectBrain.Api.Controllers;
 
 [ApiController]
 [Route("api/projects/{projectId:guid}/items")]
+[Authorize]
 public class ItemsController : ControllerBase
 {
     private readonly IItemService _itemService;

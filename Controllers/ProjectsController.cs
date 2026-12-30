@@ -1,12 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using ProjectBrain.Api.Services;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProjectBrain.Api.DTOs.Projects;
+using ProjectBrain.Api.Services;
 using ProjectBrain.Api.Validation;
 
 namespace ProjectBrain.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projectService;
