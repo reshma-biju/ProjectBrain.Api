@@ -1,11 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using ProjectBrain.Api.Services;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProjectBrain.Api.DTOs.Notes;
+using ProjectBrain.Api.Services;
 
 namespace ProjectBrain.Api.Controllers;
 
 [ApiController]
 [Route("api/projects/{projectId:guid}/notes")]
+[Authorize]
 public class NotesController : ControllerBase
 {
     private readonly INoteService _noteService;

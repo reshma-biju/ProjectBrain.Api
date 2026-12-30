@@ -97,7 +97,7 @@ public class ProjectService : IProjectService
             UserId = userId,
             Name = request.Name.Trim(),
             Description = request.Description?.Trim() ?? "",
-            Category = request.Category.Trim()
+            Category = request.Category!.Trim()
         };
 
         // Add the project to EF Core's Change Tracker.

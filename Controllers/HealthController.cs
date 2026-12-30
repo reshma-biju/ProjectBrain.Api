@@ -1,13 +1,15 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 
 namespace ProjectBrain.Api.Controllers
 {
-   
+
     [ApiController]
     [Route("health")]
+    [AllowAnonymous]
     public class HealthController : ControllerBase
     {
         private readonly IConfiguration _configuration;
